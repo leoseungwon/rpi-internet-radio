@@ -1,0 +1,8 @@
+# 아날로그 다이얼 인터넷 스트리밍 라디오 방송국 목록
+# 형식: 채널번호(2자리)|LCD표시이름(최대 11자)|스트림URL 또는 로컬 MP3 파일 경로
+01|LOFI BEATS|http://ice1.somafm.com/groovesalad-128-mp3
+02|JAZZ LOUNGE|http://ice1.somafm.com/lush-128-mp3
+03|INDIE POP|http://ice1.somafm.com/indiepop-128-mp3
+04|CHILL AMBI|http://ice1.somafm.com/dronezone-128-mp3
+05|RETRO 80S|http://ice1.somafm.com/u80s-128-mp3
+99|OFFLINE MP3|./backup_demo.mp3

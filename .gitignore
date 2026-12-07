@@ -1,0 +1,22 @@
+# Kernel module build artifacts
+*.ko
+*.o
+*.mod
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+.*.cmd
+.tmp_versions/
+Module.symvers
+modules.order
+
+# User-space binaries
+app/radio_app
+tests/test_rotary
+tests/test_buzzer
+tests/test_btn
+
+# Local audio backup
+*.wav
+.DS_Store
