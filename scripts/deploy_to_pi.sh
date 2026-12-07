@@ -20,6 +20,19 @@ scp "${ROOT_DIR}/app/radio_app" "${ROOT_DIR}/app/channels.txt" "${TARGET}:${REMO
 scp "${ROOT_DIR}/tests/test_rotary" "${ROOT_DIR}/tests/test_buzzer" "${ROOT_DIR}/tests/test_btn" "${TARGET}:${REMOTE_DIR}/tests/"
 scp "${ROOT_DIR}"/scripts/load_drivers.sh "${ROOT_DIR}"/scripts/unload_drivers.sh "${TARGET}:${REMOTE_DIR}/scripts/"
 
+if [[ -f "${ROOT_DIR}/backup_demo.mp3" ]]; then
+    AUDIO_BYTES=$(wc -c < "${ROOT_DIR}/backup_demo.mp3" | tr -d '[:space:]')
+    ssh "${TARGET}" "set -e
+        cd ${REMOTE_DIR}
+        staged_audio=\$(mktemp .backup_demo.XXXXXXXX)
+        trap 'unlink \"\$staged_audio\"' EXIT
+        cat > \"\$staged_audio\"
+        test \"\$(wc -c < \"\$staged_audio\")\" -eq ${AUDIO_BYTES}
+        if [ ! -e backup_demo.mp3 ] && [ ! -L backup_demo.mp3 ]; then
+            ln \"\$staged_audio\" backup_demo.mp3
+        fi" < "${ROOT_DIR}/backup_demo.mp3"
+fi
+
 echo "[3/3] 실행 권한 부여..."
 ssh "${TARGET}" "chmod +x ${REMOTE_DIR}/scripts/*.sh ${REMOTE_DIR}/app/radio_app ${REMOTE_DIR}/tests/test_*"
 

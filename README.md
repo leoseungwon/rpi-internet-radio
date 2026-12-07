@@ -46,8 +46,6 @@ sudo apt update && sudo apt install -y mpg123 alsa-utils
 # 3.5mm 이어폰/스피커 출력 설정: sudo raspi-config -> System Options -> Audio -> Headphones
 
 cd ~/rpi-internet-radio
-# 오프라인 백업 채널(CH99)용 테스트 MP3 파일 1개 준비
-cp ~/sample.mp3 ./backup_demo.mp3
 
 # 커널 드라이버 5종 로드
 sudo ./scripts/load_drivers.sh
@@ -65,6 +63,8 @@ printf "CH01 LOFI BEATS\n[CH] PLAYING" > /dev/radio_lcd
 # 종료 후 드라이버 언로드
 sudo ./scripts/unload_drivers.sh
 ```
+
+CH99는 프로젝트 폴더에 포함된 `backup_demo.mp3`(BIGBANG 〈봄여름가을겨울 (Still Life)〉)를 오프라인으로 반복 재생합니다. 배포 스크립트는 Pi에 해당 파일이 없을 때 기본 음원을 복사합니다.
 
 ---
 
