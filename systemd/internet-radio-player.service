@@ -1,0 +1,28 @@
+[Unit]
+Description=Internet radio player and GPIO controls
+Wants=internet-radio-network.service
+Requires=internet-radio-drivers.service
+After=internet-radio-network.service internet-radio-drivers.service sound.target
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+Type=simple
+User=internet-radio
+Group=internet-radio
+SupplementaryGroups=audio
+WorkingDirectory=/opt/internet-radio/current
+ExecStart=/opt/internet-radio/current/app/radio_app app/channels.txt --managed-network
+StateDirectory=internet-radio-player
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+KillMode=mixed
+TimeoutStopSec=4
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

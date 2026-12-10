@@ -1,0 +1,9 @@
+[Unit]
+Description=Internet radio kernel drivers
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/internet-radio/current
+ExecStart=/usr/bin/python3 -m provisioning.install load-drivers
+ProtectHome=yes

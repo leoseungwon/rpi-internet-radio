@@ -1,0 +1,8 @@
+[Unit]
+Description=Internet radio Wi-Fi setup listener
+PartOf=internet-radio-network.service
+
+[Socket]
+ListenStream=@IP@:80
+BindToDevice=@INTERFACE@
+Backlog=16

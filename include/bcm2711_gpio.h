@@ -15,7 +15,7 @@
 
 /* Raspberry Pi 4B (BCM2711) GPIO 물리 베이스 주소 */
 #define BCM2711_GPIO_BASE   0xFE200000UL
-#define BCM2711_GPIO_SIZE   0xB4UL
+#define BCM2711_GPIO_SIZE   0xF4UL
 
 /* 레지스터 오프셋 (바이트 단위) */
 #define GPIO_GPFSEL0        0x00  /* GPIO 0 ~ 9   기능 선택 (핀당 3비트) */
@@ -24,6 +24,9 @@
 #define GPIO_GPSET0         0x1C  /* GPIO 0 ~ 31  출력 HIGH 설정 (Write-1) */
 #define GPIO_GPCLR0         0x28  /* GPIO 0 ~ 31  출력 LOW  설정 (Write-1) */
 #define GPIO_GPLEV0         0x34  /* GPIO 0 ~ 31  현재 핀 레벨 읽기 */
+#define GPIO_GPPUPPDN0      0xE4  /* GPIO 0 ~ 15  풀 저항 설정 (핀당 2비트) */
+
+#define BCM2711_PULL_UP     0x1U
 
 /* Linux 6.4+ class_create 인자 호환 매크로 (수업 커널 6.1 / 6.6+ 모두 지원) */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
@@ -50,6 +53,19 @@ static inline void bcm_gpio_set_input(void __iomem *base, int pin)
 
     val &= ~(0x7U << shift);
     iowrite32(val, base + offset);
+}
+
+/* 풀 저항을 설정하고 이전 설정값을 반환한다. */
+static inline u32 bcm_gpio_set_pull(void __iomem *base, int pin, u32 pull)
+{
+    u32 offset = GPIO_GPPUPPDN0 + (pin / 16) * 4;
+    u32 shift = (pin % 16) * 2;
+    u32 val = ioread32(base + offset);
+    u32 previous = (val >> shift) & 0x3U;
+
+    val = (val & ~(0x3U << shift)) | ((pull & 0x3U) << shift);
+    iowrite32(val, base + offset);
+    return previous;
 }
 
 /* 특정 GPIO 핀을 출력(001) 모드로 설정 */

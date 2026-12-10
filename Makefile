@@ -30,7 +30,7 @@ endif
 APP_BIN   := app/radio_app
 TEST_BINS := tests/test_rotary tests/test_buzzer tests/test_btn
 
-.PHONY: all drivers app tests check-env clean
+.PHONY: all drivers app tests test-provisioning check-env clean
 
 all: check-env drivers app tests
 
@@ -49,6 +49,17 @@ app: $(APP_BIN)
 
 tests: $(TEST_BINS)
 
+test-provisioning: tests/test_button_gestures tests/test_radio_network
+	python3 -m unittest discover -s tests/provisioning -v
+	./tests/test_button_gestures
+	./tests/test_radio_network
+
+tests/test_button_gestures: tests/test_button_gestures.c include/radio_button.h include/radio_ioctl.h
+	$(USER_CC) $(CFLAGS) -o $@ tests/test_button_gestures.c $(LDFLAGS)
+
+tests/test_radio_network: tests/test_radio_network.c app/radio_app.c include/radio_ioctl.h
+	$(USER_CC) $(CFLAGS) -o $@ tests/test_radio_network.c $(LDFLAGS)
+
 $(APP_BIN): app/radio_app.c include/radio_ioctl.h
 	$(USER_CC) $(CFLAGS) -o $@ app/radio_app.c $(LDFLAGS)
 
@@ -63,4 +74,4 @@ tests/test_btn: tests/test_btn.c include/radio_ioctl.h
 
 clean:
 	$(MAKE) -C drivers KDIR=$(KDIR) clean
-	rm -f $(APP_BIN) $(TEST_BINS)
+	rm -f $(APP_BIN) $(TEST_BINS) tests/test_button_gestures tests/test_radio_network

@@ -19,13 +19,13 @@
 #include <linux/spinlock.h>
 
 #include "../include/bcm2711_gpio.h"
-#include "../include/radio_ioctl.h"
+#include "../include/radio_button.h"
 
 #define DEVICE_NAME        "radio_btn"
 #define CLASS_NAME         "radio_btn_cls"
 #define PIN_BTN            23
 #define SCAN_INTERVAL_MS   10
-#define DEBOUNCE_MS        150
+#define DEBOUNCE_MS        30
 #define EVENT_QUEUE_SIZE   32
 
 static void __iomem *gpio_base;
@@ -39,28 +39,69 @@ static DEFINE_SPINLOCK(btn_lock);
 
 static char event_q[EVENT_QUEUE_SIZE];
 static int q_head, q_tail;
-static int prev_state = 1;
-static unsigned long last_press_jiffies;
+static int raw_state = 1;
+static int stable_state = 1;
+static unsigned long changed_at;
+static unsigned long pressed_at;
+static bool warned;
+static bool reset_sent;
+static unsigned int setup_ms = 3000;
+static unsigned int reset_ms = 10000;
+module_param(setup_ms, uint, 0444);
+module_param(reset_ms, uint, 0444);
+
+static int push_event(char event)
+{
+    int next = (q_head + 1) % EVENT_QUEUE_SIZE;
+
+    if (next == q_tail)
+        return 0;
+    event_q[q_head] = event;
+    q_head = next;
+    return 1;
+}
 
 static void btn_scan_cb(struct timer_list *t)
 {
     int curr = bcm_gpio_read(gpio_base, PIN_BTN);
     int woke = 0;
     unsigned long flags;
+    unsigned long now = jiffies;
+    unsigned long duration;
+    int held = -1;
+    char event;
 
     spin_lock_irqsave(&btn_lock, flags);
-    if (prev_state == 1 && curr == 0) {
-        if (time_after(jiffies, last_press_jiffies + msecs_to_jiffies(DEBOUNCE_MS))) {
-            int next = (q_head + 1) % EVENT_QUEUE_SIZE;
-            last_press_jiffies = jiffies;
-            if (next != q_tail) {
-                event_q[q_head] = BTN_EVENT_PRESS;
-                q_head = next;
-                woke = 1;
-            }
+    if (curr != raw_state) {
+        raw_state = curr;
+        changed_at = now;
+    }
+    if (stable_state != raw_state &&
+        time_after_eq(now, changed_at + msecs_to_jiffies(DEBOUNCE_MS))) {
+        stable_state = raw_state;
+        if (!stable_state) {
+            pressed_at = changed_at;
+            warned = reset_sent = false;
+        } else {
+            held = 0;
         }
     }
-    prev_state = curr;
+    if (!stable_state && !raw_state)
+        held = 1;
+    if (held >= 0) {
+        duration = (held ? now : changed_at) - pressed_at;
+        event = radio_button_event(duration, held, warned, reset_sent,
+                                   msecs_to_jiffies(setup_ms),
+                                   msecs_to_jiffies(reset_ms - 500),
+                                   msecs_to_jiffies(reset_ms));
+        if (event) {
+            woke = push_event(event);
+            if (woke && event == BTN_EVENT_RESET)
+                reset_sent = true;
+            if (woke && event == BTN_EVENT_WARN)
+                warned = true;
+        }
+    }
     spin_unlock_irqrestore(&btn_lock, flags);
 
     if (woke)
@@ -133,13 +174,17 @@ static int __init radio_btn_init(void)
 {
     int ret;
 
+    if (setup_ms < 500 || reset_ms > 60500 || reset_ms <= setup_ms + 500)
+        return -EINVAL;
+
     gpio_base = ioremap(BCM2711_GPIO_BASE, BCM2711_GPIO_SIZE);
     if (!gpio_base)
         return -ENOMEM;
 
     bcm_gpio_set_input(gpio_base, PIN_BTN);
-    prev_state = bcm_gpio_read(gpio_base, PIN_BTN);
-    last_press_jiffies = jiffies;
+    raw_state = bcm_gpio_read(gpio_base, PIN_BTN);
+    stable_state = 1;
+    changed_at = jiffies;
     q_head = q_tail = 0;
 
     ret = alloc_chrdev_region(&dev_num, 0, 1, DEVICE_NAME);

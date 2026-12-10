@@ -16,7 +16,10 @@ app/radio_app
 tests/test_rotary
 tests/test_buzzer
 tests/test_btn
+tests/test_button_gestures
+tests/test_radio_network
 
 # Local audio backup
 *.wav
 .DS_Store
+__pycache__/

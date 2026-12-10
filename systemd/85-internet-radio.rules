@@ -1,0 +1,1 @@
+KERNEL=="radio_fnd|radio_lcd|radio_rotary|radio_buzzer|radio_btn", OWNER="root", GROUP="internet-radio", MODE="0660"

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인터넷 라디오 Wi-Fi 설정</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <div class="radio-mark" aria-hidden="true"><span></span></div>
+    <div>
+      <p class="product-name">인터넷 라디오</p>
+      <h1>Wi-Fi 설정</h1>
+    </div>
+  </header>
+  <form id="connect" class="card">
+    <p id="status" role="status" aria-live="polite">주변 Wi-Fi를 확인하는 중입니다.</p>
+    <div class="field">
+      <div class="heading">
+        <label for="networks">주변 Wi-Fi</label>
+        <button type="button" id="refresh" class="secondary">새로고침</button>
+      </div>
+      <select id="networks">
+        <option value="">Wi-Fi 선택</option>
+      </select>
+    </div>
+    <details id="manual">
+      <summary>Wi-Fi 이름 직접 입력</summary>
+      <div class="manual-fields">
+        <div class="field">
+          <label for="ssid">Wi-Fi 이름</label>
+          <input id="ssid" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="security">보안 방식</label>
+          <select id="security">
+            <option value="wpa-psk">WPA2 개인용</option>
+            <option value="sae">WPA3 개인용</option>
+            <option value="open">비밀번호 없음</option>
+            <option value="owe">Enhanced Open</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="hidden"> 숨겨진 Wi-Fi</label>
+      </div>
+    </details>
+    <div id="password-field" class="field" hidden>
+      <label for="password">비밀번호</label>
+      <div class="password-row">
+        <input id="password" type="password" autocomplete="off" spellcheck="false">
+        <button type="button" class="secondary" id="toggle" aria-controls="password" aria-pressed="false">보기</button>
+      </div>
+    </div>
+    <button type="submit" id="submit" class="primary" disabled>Wi-Fi 연결</button>
+  </form>
+  <section id="previous" class="card saved" aria-labelledby="saved-title" hidden>
+    <h2 id="saved-title">저장된 Wi-Fi</h2>
+    <ul id="profiles"></ul>
+  </section>
+  <button type="button" id="cancel" class="secondary" hidden>설정 취소하고 기존 연결 복구</button>
+  <button type="button" id="power" class="secondary power-button" disabled>라즈베리파이 전원 끄기</button>
+  <dialog id="confirm-power" aria-labelledby="power-title">
+    <form method="dialog">
+      <h2 id="power-title">라즈베리파이를 끌까요?</h2>
+      <p>종료하면 설정용 Wi-Fi 연결도 끊깁니다.</p>
+      <div class="dialog-actions">
+        <button class="secondary" value="cancel" autofocus>취소</button>
+        <button class="power-confirm" value="poweroff">전원 끄기</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>

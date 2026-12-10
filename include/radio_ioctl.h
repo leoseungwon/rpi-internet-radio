@@ -27,5 +27,8 @@
 #define ROT_EVENT_CCW    '-'  /* 반시계 방향 1클릭 */
 #define ROT_EVENT_PUSH   'P'  /* 로터리 푸시 스위치 SW 클릭 */
 #define BTN_EVENT_PRESS  'B'  /* 택트 버튼 클릭 */
+#define BTN_EVENT_SETUP  'H'  /* 설정 길이만큼 누르고 놓음 */
+#define BTN_EVENT_WARN   'W'  /* 초기화 임계값에 접근 */
+#define BTN_EVENT_RESET  'R'  /* 초기화 길이만큼 유지 */
 
 #endif /* _RADIO_IOCTL_H_ */

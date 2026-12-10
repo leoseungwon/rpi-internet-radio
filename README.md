@@ -5,6 +5,18 @@
 
 ---
 
+## 제품 모드 · QR로 Wi-Fi 설정하고 부팅 시 자동 재생
+
+Pi에 제품 서비스를 설치하면 처음에는 설정용 Wi-Fi가 열립니다. 사용자는 제품 QR로 휴대폰을 연결하고 사용할 Wi-Fi를 선택합니다. 다음 부팅부터는 저장된 연결에서 라디오 재생을 시작합니다. Wi-Fi를 변경하려면 작은 택트 버튼을 3초 이상 누른 뒤 놓고, 초기화하려면 10초 동안 누릅니다.
+
+작은 버튼을 한 번 누르면 채널 → 볼륨 → 타이머 순으로 전환합니다. 0.4초 안에 두 번 누르면 모드에 따라 재생·일시정지, 음소거·해제, 타이머 시작·취소를 실행합니다. Pi를 끄려면 설정용 Wi-Fi에 연결한 뒤 설정 페이지 하단의 **라즈베리파이 전원 끄기**를 선택합니다.
+
+드라이버와 앱의 크로스 컴파일·전송은 아래 수업 방식과 같습니다. 배포 후 Pi의 유선 SSH 또는 콘솔에서 `sudo bash scripts/install_on_pi.sh --install-deps`를 실행하고 재부팅하세요. [제품 설치·설정·실기 검증 안내](docs/wifi-setup.md)
+
+[3차 면담 대비 · 앱과 드라이버 설명, 예상 질문](docs/interview-guide.md) · [작업 일지](WORKLOG.md)
+
+---
+
 ## 1. 수업 방식 그대로! Ubuntu VM 크로스 컴파일 → `scp` → Raspberry Pi 4B 실행
 
 수업 시간에 Ubuntu VM(`~/linux`)에서 직접 빌드해 SD 카드에 올린 커스텀 커널(`CONFIG_LOCALVERSION="-v8-학번"`)과 `.ko` 모듈의 `vermagic`이 정확히 일치해야 `insmod`가 성공합니다.  
@@ -12,9 +24,9 @@
 
 ### Step 1. Ubuntu VM에서 GitHub 다운로드 및 크로스 컴파일
 ```bash
-# 1) 수업 때 만든 크로스 컴파일 환경 변수 적용
-#    (KERNEL=kernel8, ARCH=arm64, CROSS_COMPILE=aarch64-linux-gnu-)
+# 1) 수업 때 만든 커널 환경과 크로스 컴파일러 설정
 source ~/linux/envsetup
+export CROSS_COMPILE=aarch64-linux-gnu-
 
 # 2) GitHub에서 프로젝트 클론
 git clone https://github.com/leoseungwon/rpi-internet-radio.git
@@ -24,7 +36,7 @@ cd rpi-internet-radio
 #    ※ CROSS_COMPILE이 설정되어 있으면 KDIR이 자동으로 ~/linux를 잡습니다!
 make
 ```
-> **GLIBC 버전 불일치 예방 팁:** 만약 라즈베리파이에서 `./app/radio_app` 실행 시 `GLIBC_2.xx not found` 에러가 뜨면 Ubuntu VM에서 아래 한 줄로 정적 링크 빌드해서 보내면 바로 해결됩니다:
+> Pi에서 GLIBC 버전 오류가 나면 아래와 같이 사용자 공간 실행 파일을 정적 링크해 다시 전송합니다. 커널 모듈은 계속 Pi와 같은 커널 빌드를 사용합니다.
 > ```bash
 > make clean && make STATIC=1
 > ```

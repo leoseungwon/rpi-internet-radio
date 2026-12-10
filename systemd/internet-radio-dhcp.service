@@ -1,0 +1,16 @@
+[Unit]
+Description=Internet radio setup DHCP and captive portal DNS
+PartOf=internet-radio-network.service
+
+[Service]
+Type=exec
+Restart=on-failure
+RestartSec=2
+ExecStartPre=/usr/sbin/nft -f /etc/internet-radio/setup.nft
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --leasefile-ro --conf-file=/etc/internet-radio/dnsmasq.conf
+ExecStopPost=-/usr/sbin/nft delete table inet internet_radio_setup
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run/internet-radio

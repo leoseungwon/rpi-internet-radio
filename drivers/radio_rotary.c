@@ -33,6 +33,9 @@
 #define STEPS_PER_DETENT    4
 #define EVENT_QUEUE_SIZE    64
 
+static const int rotary_pins[] = { PIN_CLK, PIN_DT, PIN_SW };
+static u8 saved_pulls[ARRAY_SIZE(rotary_pins)];
+
 static const s8 gray_table[16] = {
      0, +1, -1,  0,
     -1,  0,  0, +1,
@@ -171,17 +174,28 @@ static const struct file_operations rot_fops = {
     .poll    = rot_poll,
 };
 
+static void rotary_restore_pulls(void)
+{
+    size_t i;
+
+    for (i = 0; i < ARRAY_SIZE(rotary_pins); i++)
+        bcm_gpio_set_pull(gpio_base, rotary_pins[i], saved_pulls[i]);
+}
+
 static int __init radio_rotary_init(void)
 {
+    size_t i;
     int ret;
 
     gpio_base = ioremap(BCM2711_GPIO_BASE, BCM2711_GPIO_SIZE);
     if (!gpio_base)
         return -ENOMEM;
 
-    bcm_gpio_set_input(gpio_base, PIN_CLK);
-    bcm_gpio_set_input(gpio_base, PIN_DT);
-    bcm_gpio_set_input(gpio_base, PIN_SW);
+    for (i = 0; i < ARRAY_SIZE(rotary_pins); i++) {
+        bcm_gpio_set_input(gpio_base, rotary_pins[i]);
+        saved_pulls[i] = bcm_gpio_set_pull(gpio_base, rotary_pins[i],
+                                          BCM2711_PULL_UP);
+    }
 
     prev_ab = (u8)((bcm_gpio_read(gpio_base, PIN_CLK) << 1) |
                     bcm_gpio_read(gpio_base, PIN_DT));
@@ -223,6 +237,7 @@ err_cdev:
 err_chrdev:
     unregister_chrdev_region(dev_num, 1);
 err_unmap:
+    rotary_restore_pulls();
     iounmap(gpio_base);
     return ret;
 }
@@ -234,6 +249,7 @@ static void __exit radio_rotary_exit(void)
     class_destroy(rot_class);
     cdev_del(&rot_cdev);
     unregister_chrdev_region(dev_num, 1);
+    rotary_restore_pulls();
     iounmap(gpio_base);
     pr_info("radio_rotary: 언로드 완료\n");
 }

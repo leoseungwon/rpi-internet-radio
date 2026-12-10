@@ -1,0 +1,16 @@
+[Unit]
+Description=Internet radio Wi-Fi setup website
+PartOf=internet-radio-network.service
+
+[Service]
+User=radio-portal
+Group=radio-portal
+WorkingDirectory=/opt/internet-radio/current
+ExecStart=/usr/bin/python3 -m provisioning.web
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
